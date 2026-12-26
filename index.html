@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard dos canais</title>
+<style>
+:root{--bg:#0e1118;--card:#161b26;--line:#252c3b;--txt:#e8ecf5;--mut:#8b95ab;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--txt);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 370px;height:100vh}
+main{overflow:auto;padding:18px 22px 28px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+h1{font-size:21px;margin:0}.sub{color:var(--mut);font-size:12px;margin-top:2px}
+.live{display:inline-flex;align-items:center;gap:8px;background:#0f131c;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:#c9d1e3}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--ok);display:inline-block;animation:pulse 1.6s infinite}
+.live.warn i{background:var(--warn)}.live.bad i{background:var(--bad);animation:none}
+@keyframes pulse{50%{opacity:.35}}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.sum b{display:block;font-size:28px;line-height:1.1}.sum span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.sum em{font-style:normal;color:var(--ok);font-size:12px;margin-left:6px}
+.chs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ch{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;border-top:4px solid var(--cc)}
+.ch h3{margin:0;font-size:18px}.ch .fm{color:var(--mut);font-size:12px;margin:2px 0 10px}
+.big{display:flex;align-items:baseline;gap:8px;margin-bottom:2px}.big b{font-size:34px;line-height:1}.big em{font-style:normal;color:var(--ok);font-size:12.5px}.big span{color:var(--mut);font-size:11.5px}
+.spark{width:100%;height:54px;display:block;margin:6px 0 10px}
+.k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.k div{background:#0f131c;border-radius:10px;padding:8px 9px}
+.k b{display:block;font-size:20px;line-height:1.15}.k span{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.best{margin-top:10px;font-size:12.5px;color:#c9d1e3}.best b{color:var(--txt)}
+.redes{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.redes span{background:#0f131c;border-radius:999px;padding:3px 9px;font-size:11px;color:#c9d1e3}
+.redes small{color:var(--mut);margin-left:4px}.redes .f-ok{color:var(--ok)}.redes .f-warn{color:var(--warn)}.redes .f-bad{color:var(--bad)}
+.ret{margin-top:8px;font-size:11.5px;color:#a78bfa}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}
+td,th{padding:5px 4px;border-top:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600;font-size:10.5px;text-transform:uppercase}
+td.n{text-align:right;white-space:nowrap}.tag{display:inline-block;background:#0f131c;border-radius:6px;padding:1px 6px;font-size:10.5px;color:#c9d1e3;margin:1px 2px 1px 0}
+.prox{margin-top:12px;font-size:12px;color:var(--mut)}.prox b{color:#c9d1e3}
+.foot{margin-top:18px;color:var(--mut);font-size:11.5px}
+aside{border-left:1px solid var(--line);background:#0b0e14;display:flex;flex-direction:column;min-height:0}
+aside h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:0;padding:18px 18px 10px}
+#log{flex:1;overflow:auto;padding:0 14px 16px}
+.msg{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c)}
+.msg .who{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}.msg .who b{color:var(--c)}.msg .who span{color:var(--mut)}
+.msg p{margin:0;white-space:pre-wrap;word-break:break-word;font-size:12.5px;color:#d6dcea}
+.empty{color:var(--mut);text-align:center;margin-top:40px}
+@media(max-width:1250px){.chs{grid-template-columns:1fr 1fr}}
+@media(max-width:1000px){.app{grid-template-columns:1fr;height:auto}aside{border-left:0;border-top:1px solid var(--line);max-height:70vh}.chs{grid-template-columns:1fr}.sum{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<main>
+  <header><div><h1>Dashboard dos canais</h1><div class="sub" id="ger"></div></div><div class="live" id="live"><i></i><span id="livet">carregando…</span></div></header>
+  <div class="sum" id="sum"></div>
+  <div class="chs" id="chs"></div>
+  <div class="foot" id="foot"></div>
+</main>
+<aside><h2>Conversa da equipe</h2><div id="log"><div class="empty">Carregando…</div></div></aside>
+</div>
+<script>window.DADOS=null;/*DADOS*/</script>
+<script>
+const $=s=>document.querySelector(s);
+const COR={pablo:"#3b82f6",claude:"#d97757",chatgpt:"#10a37f",muse:"#d9c3a0"};
+const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>n==null?"—":Number(n).toLocaleString("pt-BR");
+const NOMEREDE={youtube:"YouTube",tiktok:"TikTok",instagram:"Instagram"};
+function quando(ts){ // ts em horário de Brasília "AAAA-MM-DD HH:MM"
+  if(!ts)return null;const d=new Date(ts.replace(" ","T")+":00-03:00");const h=(Date.now()-d.getTime())/36e5;
+  const txt=h<1?"há "+Math.max(1,Math.round(h*60))+" min":h<48?"há "+Math.round(h)+" h":"há "+Math.round(h/24)+" dias";
+  return {h,txt,cls:h<6?"f-ok":h<24?"f-warn":"f-bad"};
+}
+function spark(pts,cor){
+  if(!pts||pts.length<2)return '<svg class="spark" viewBox="0 0 200 54"><text x="0" y="30" fill="#8b95ab" font-size="11">histórico aparece depois da 2ª coleta</text></svg>';
+  const v=pts.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),R=(mx-mn)||1,W=200,H=54,n=pts.length;
+  const xy=pts.map((p,i)=>[(i/(n-1))*W,H-4-((p[1]-mn)/R)*(H-10)]);
+  const d=xy.map((a,i)=>(i?"L":"M")+a[0].toFixed(1)+" "+a[1].toFixed(1)).join(" ");
+  return '<svg class="spark" viewBox="0 0 200 54" preserveAspectRatio="none"><path d="'+d+' L200 54 L0 54Z" fill="'+cor+'" opacity=".16"/><path d="'+d+'" fill="none" stroke="'+cor+'" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="'+xy[n-1][0]+'" cy="'+xy[n-1][1]+'" r="3" fill="'+cor+'"/></svg>';
+}
+function resumo(D){
+  const r=D.resumo||{};
+  $("#sum").innerHTML=[["views em todos os canais",fmt(r.views),r.novas?'<em>+'+fmt(r.novas)+' desde a coleta anterior</em>':""],["vídeos postados",fmt(r.postados),""],["vídeos prontos",fmt(r.prontos),""],["canais",(D.canais||[]).length,""]]
+   .map(a=>'<div><b>'+a[1]+a[2]+'</b><span>'+a[0]+'</span></div>').join("");
+  const q=quando(r.ultima_coleta),el=$("#live");
+  el.className="live"+(q?(q.h<6?"":q.h<24?" warn":" bad"):" bad");
+  $("#livet").textContent=q?"última coleta "+q.txt:"sem coleta ainda";
+}
+function canais(D){
+  $("#chs").innerHTML=(D.canais||[]).map(c=>{
+    const redes=Object.keys(c.redes_views||{}).map(k=>{const f=quando((c.coleta||{})[k]);return '<span>'+esc(NOMEREDE[k]||k)+' '+fmt(c.redes_views[k])+(f?'<small class="'+f.cls+'">'+f.txt+'</small>':'')+'</span>'}).join("")||'<span>sem views ainda</span>';
+    const linhas=(c.episodios||[]).map(e=>'<tr><td><b>'+esc(e.id)+'</b><br><span style="color:var(--mut)">'+esc((e.tema||"").slice(0,34))+'</span></td><td>'+(e.voz?'<span class="tag">voz: '+esc(e.voz)+'</span>':'')+(e.estilo?'<span class="tag">'+esc(e.estilo)+'</span>':'')+'</td><td class="n">'+(e.status==="postado"?fmt(e.views):'<span style="color:var(--mut)">'+esc(e.status||"pronto")+'</span>')+'</td></tr>').join("");
+    return '<section class="ch" style="--cc:'+c.cor+'"><h3>'+esc(c.nome)+'</h3><div class="fm">'+esc(c.formato)+' · '+esc(c.redes)+'</div>'+
+    '<div class="big"><b>'+fmt(c.views)+'</b><span>views</span>'+(c.novas?'<em>+'+fmt(c.novas)+'</em>':'')+'</div>'+spark(c.serie,c.cor)+
+    '<div class="k"><div><b>'+c.postados+'</b><span>postados</span></div><div><b>'+c.prontos+'</b><span>prontos</span></div><div><b>'+fmt(c.media7)+'</b><span>média dos últimos 7</span></div>'+
+    '<div><b>'+(c.curtidas100==null?"—":String(c.curtidas100).replace(".",","))+'</b><span>curtidas / 100 views</span></div><div><b>'+(c.melhor?fmt(c.melhor.views):"—")+'</b><span>melhor vídeo</span></div><div><b>'+(c.retencao?esc(c.retencao.pct)+"%":"—")+'</b><span>retenção</span></div></div>'+
+    '<div class="best">'+(c.melhor?'Mais visto: <b>'+esc(c.melhor.id)+'</b> '+esc((c.melhor.tema||"").slice(0,30)):'Nenhum vídeo postado ainda')+'</div><div class="redes">'+redes+'</div>'+
+    (c.retencao?'<div class="ret">Retenção de '+esc(c.retencao.video)+' no '+esc(NOMEREDE[c.retencao.rede]||c.retencao.rede)+'</div>':'<div class="ret">Retenção: aguardando os prints do YouTube Studio / TikTok</div>')+
+    '<table><tr><th>Episódio</th><th>Rodízio</th><th class="n">Views</th></tr>'+(linhas||'<tr><td colspan="3" style="color:var(--mut)">nenhum episódio</td></tr>')+'</table>'+
+    '<div class="prox"><b>Próximo:</b> '+esc(c.proximo||"—")+'</div></section>';
+  }).join("");
+}
+function chat(D){
+  const m=D.chat||[];const el=$("#log");
+  if(D.chat_oculto){el.innerHTML='<div class="empty">A conversa é privada e só aparece na versão interna do painel.</div>';return}
+  if(!m.length){el.innerHTML='<div class="empty">Ainda não há mensagens.</div>';return}
+  el.innerHTML=m.map(x=>{const c=COR[x.autor]||"#8b95ab";const nome=x.autor==="chatgpt"?"ChatGPT":x.autor.charAt(0).toUpperCase()+x.autor.slice(1);
+    return '<div class="msg" style="--c:'+c+'"><div class="who"><b>'+esc(nome)+'</b><span>'+esc(x.data.slice(8,10)+"/"+x.data.slice(5,7)+(x.hora?" "+x.hora:""))+'</span></div><p>'+esc(x.texto)+'</p></div>'}).join("");
+  el.scrollTop=el.scrollHeight;
+}
+function render(D){
+  $("#ger").textContent="painel gerado em "+(D.gerado||"");resumo(D);canais(D);chat(D);
+  $("#foot").textContent="Coleta: TikTok e Instagram pelas páginas públicas, 3 vezes por dia (Muse); YouTube também por API, a cada hora, quando a chave estiver ativa. Retenção: vem dos prints do dono.";
+}
+async function load(){
+  try{const r=await fetch("dados.json?"+Date.now(),{cache:"no-store"});if(r.ok){render(await r.json());return true}}catch(e){}
+  return false;
+}
+if(window.DADOS)render(window.DADOS);
+load().then(ok=>{if(ok)setInterval(load,30000)});
+setInterval(()=>{if(window.__D)resumo(window.__D)},60000);
+</script>
+</body>
+</html>
